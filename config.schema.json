@@ -1,0 +1,35 @@
+{
+  "schema": {
+    "type": "object",
+    "properties": {
+      "low_threshold_percent": {
+        "type": "number",
+        "title": "Low battery threshold (%)",
+        "default": 20,
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Batteries at or below this level are reported as low."
+      },
+      "soon_threshold_percent": {
+        "type": "number",
+        "title": "Replace soon threshold (%)",
+        "default": 30,
+        "minimum": 1,
+        "maximum": 100,
+        "advanced": true,
+        "description": "Batteries at or below this level are flagged to replace soon."
+      },
+      "excludedDevices": {
+        "title": "Excluded devices",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "default": [],
+        "advanced": true,
+        "description": "Device ids to ignore when watching battery levels."
+      }
+    },
+    "required": []
+  }
+}

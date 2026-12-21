@@ -1,0 +1,24 @@
+{
+  "name": "doimus-battery-notes",
+  "version": "0.1.0",
+  "description": "Local battery monitor: tracks battery-powered devices, flags low or replace-soon batteries and detects replacements",
+  "license": "MIT",
+  "main": "index.js",
+  "doimus": {
+    "type": "native",
+    "permissions": [
+      "devices:read",
+      "devices:virtual"
+    ],
+    "test_action": "testConfig"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/doimushome/doimus-battery-notes.git"
+  },
+  "bugs": "https://github.com/doimushome/doimus-battery-notes/issues",
+  "homepage": "https://github.com/doimushome/doimus-battery-notes#readme"
+}

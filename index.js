@@ -115,11 +115,8 @@ function batteryInfo(entry) {
   if (!hasCap("battery") && !hasCap("battery_low") && !hasState("battery") && !hasState("battery_low")) {
     return null;
   }
-  let level = null;
-  if (entry.state.battery !== undefined && entry.state.battery !== null && entry.state.battery !== "") {
-    const n = Number(entry.state.battery);
-    if (Number.isFinite(n)) level = clamp(Math.round(n), 0, 100);
-  }
+  const raw = num(entry.state.battery, null);
+  const level = raw === null ? null : clamp(Math.round(raw), 0, 100);
   const lowFlag = entry.state.battery_low === true;
   if (level === null && !lowFlag) return null;
   return { level, lowFlag };
@@ -138,6 +135,10 @@ function statusLabel(status) {
   if (status === "low") return "low";
   if (status === "soon") return "replace soon";
   return "OK";
+}
+
+function plural(n, one, many) {
+  return `${n} ${n === 1 ? one : many}`;
 }
 
 function viewFor(current) {
@@ -179,7 +180,7 @@ function viewFor(current) {
   const rank = { low: 0, soon: 1, ok: 2 };
   items.sort((a, b) =>
     rank[a.status] - rank[b.status] ||
-    (a.info.level === null ? 999 : a.info.level) - (b.info.level === null ? 999 : b.info.level) ||
+    (a.info.level ?? 999) - (b.info.level ?? 999) ||
     a.label.localeCompare(b.label));
 
   const low = items.filter((item) => item.status === "low");
@@ -206,24 +207,16 @@ function nameList(items) {
 function subtitleFor(current, view) {
   if (!current.enabled) return "Paused — battery monitoring is off";
   if (!view.trackedCount) return "No battery readings yet";
-  if (view.lowCount > 0) {
-    return `${view.lowCount} batter${view.lowCount === 1 ? "y" : "ies"} low — ${nameList(view.low)}`;
-  }
-  if (view.soonCount > 0) {
-    return `${view.soonCount} batter${view.soonCount === 1 ? "y" : "ies"} below ${current.cfg.soonThreshold}% — ${nameList(view.soon)}`;
-  }
-  return `All ${view.trackedCount} batter${view.trackedCount === 1 ? "y" : "ies"} OK`;
+  if (view.lowCount > 0) return `${plural(view.lowCount, "battery", "batteries")} low — ${nameList(view.low)}`;
+  if (view.soonCount > 0) return `${plural(view.soonCount, "battery", "batteries")} below ${current.cfg.soonThreshold}% — ${nameList(view.soon)}`;
+  return `All ${plural(view.trackedCount, "battery", "batteries")} OK`;
 }
 
 function statusTextFor(current, view) {
   if (!current.enabled) return "Battery monitoring paused";
   if (!view.trackedCount) return "Waiting for battery devices";
-  if (view.lowCount > 0) {
-    return `${view.lowCount} batter${view.lowCount === 1 ? "y needs" : "ies need"} replacing`;
-  }
-  if (view.soonCount > 0) {
-    return `${view.soonCount} batter${view.soonCount === 1 ? "y" : "ies"} below ${current.cfg.soonThreshold}%`;
-  }
+  if (view.lowCount > 0) return `${plural(view.lowCount, "battery needs", "batteries need")} replacing`;
+  if (view.soonCount > 0) return `${plural(view.soonCount, "battery", "batteries")} below ${current.cfg.soonThreshold}%`;
   return `All batteries healthy — ${view.trackedCount} tracked`;
 }
 
@@ -338,7 +331,7 @@ function start(config, api) {
       }
       return {
         ok: true,
-        message: `Tracking ${view.trackedCount} battery device${view.trackedCount === 1 ? "" : "s"}: ${view.lowCount} low, ${view.soonCount} replace soon.`,
+        message: `Tracking ${plural(view.trackedCount, "battery device", "battery devices")}: ${view.lowCount} low, ${view.soonCount} replace soon.`,
       };
     }),
   );
@@ -387,9 +380,5 @@ function __tick() {
 function __setNow(fn) {
   if (state) state.now = fn || (() => Date.now());
 }
-function __status() {
-  if (!state) return null;
-  return { tracked: state.mirror.size, enabled: state.enabled };
-}
 
-module.exports = { start, setConfig, stop, __tick, __setNow, __status };
+module.exports = { start, setConfig, stop, __tick, __setNow };
